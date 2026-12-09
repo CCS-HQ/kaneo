@@ -1,7 +1,8 @@
 import { execFileSync } from "node:child_process";
-import { mkdir, mkdtemp, rename, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { build } from "vite-plus/pack";
+import { replaceFileAtomically } from "./replace-file.mjs";
 
 const outputDir = "dist/cli";
 const binary = "kaneo-plugin.mjs";
@@ -34,8 +35,15 @@ try {
   execFileSync(process.execPath, ["--check", join(stagingDir, binary)], {
     stdio: "inherit",
   });
-  await mkdir(outputDir, { recursive: true });
-  await rename(join(stagingDir, binary), join(outputDir, binary));
+  await replaceFileAtomically(
+    join(stagingDir, binary),
+    join(outputDir, binary),
+  );
 } finally {
-  await rm(stagingDir, { recursive: true, force: true });
+  await rm(stagingDir, {
+    recursive: true,
+    force: true,
+    maxRetries: 5,
+    retryDelay: 50,
+  });
 }
