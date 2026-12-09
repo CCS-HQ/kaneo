@@ -4,11 +4,11 @@ import {
   type DragEndEvent,
   DragOverlay,
   type DragStartEvent,
-  MouseSensor,
   TouchSensor,
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
+import { PrimaryMouseSensor } from "@/lib/primary-mouse-sensor";
 import {
   restrictToFirstScrollableAncestor,
   restrictToVerticalAxis,
@@ -182,7 +182,7 @@ export function NavProjects() {
   // Below these thresholds the row is still a link and the sidebar still
   // scrolls; above them the gesture becomes a drag.
   const sensors = useSensors(
-    useSensor(MouseSensor, {
+    useSensor(PrimaryMouseSensor, {
       activationConstraint: { distance: 8 },
     }),
     useSensor(TouchSensor, {

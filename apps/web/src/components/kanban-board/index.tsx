@@ -7,12 +7,12 @@ import {
   type DragStartEvent,
   type DropAnimation,
   defaultDropAnimationSideEffects,
-  MouseSensor,
   TouchSensor,
   type UniqueIdentifier,
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
+import { PrimaryMouseSensor } from "@/lib/primary-mouse-sensor";
 import { useIsFetching, useQueryClient } from "@tanstack/react-query";
 import { toast } from "@/lib/toast";
 import { useTranslation } from "react-i18next";
@@ -97,7 +97,7 @@ function KanbanBoard({
   }, [clearFocus]);
 
   const sensors = useSensors(
-    useSensor(MouseSensor, {
+    useSensor(PrimaryMouseSensor, {
       activationConstraint: { distance: disableDragDrop ? 999999 : 8 },
     }),
     useSensor(TouchSensor, {

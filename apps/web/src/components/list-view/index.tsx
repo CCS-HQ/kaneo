@@ -5,12 +5,12 @@ import {
   type DragOverEvent,
   DragOverlay,
   type DragStartEvent,
-  MouseSensor,
   TouchSensor,
   type UniqueIdentifier,
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
+import { PrimaryMouseSensor } from "@/lib/primary-mouse-sensor";
 import { snapCenterToCursor } from "@dnd-kit/modifiers";
 import { useIsFetching, useQueryClient } from "@tanstack/react-query";
 import { Flag, ArchiveIcon } from "lucide-react";
@@ -182,7 +182,7 @@ function ListView({
   }, [clearFocus]);
 
   const sensors = useSensors(
-    useSensor(MouseSensor, {
+    useSensor(PrimaryMouseSensor, {
       activationConstraint: { distance: disableDragDrop ? 999999 : 8 },
     }),
     useSensor(TouchSensor, {

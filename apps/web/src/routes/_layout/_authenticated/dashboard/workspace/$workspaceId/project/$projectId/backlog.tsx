@@ -172,8 +172,8 @@ function RouteComponent() {
             : undefined
         }
       />
-      <div className="relative flex flex-col h-full min-h-0 overflow-hidden">
-        <div className="flex-1 overflow-hidden bg-card h-full">
+      <div className="relative flex h-full min-h-0 w-full overflow-hidden">
+        <div className="h-full min-h-0 min-w-0 flex-1 overflow-hidden bg-card">
           {sortedProject ? (
             <BacklogListView
               key={projectId}

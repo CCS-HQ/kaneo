@@ -16,7 +16,7 @@ export function useTaskCardClick(task: Task) {
   );
 
   function handleClick(e: React.MouseEvent<HTMLDivElement>) {
-    if (!task || !workspace || !isOwnDomEvent(e)) return;
+    if (e.button !== 0 || !task || !workspace || !isOwnDomEvent(e)) return;
 
     if (e.shiftKey) {
       e.preventDefault();

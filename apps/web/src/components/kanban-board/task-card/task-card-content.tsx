@@ -128,7 +128,8 @@ function TaskCardContent({
             onTouchStart={touchDragMenu.onTouchStart}
             onTouchMove={touchDragMenu.onTouchMove}
             onPointerDown={(event) => {
-              if (isOwnDomEvent(event)) setIsPressed(true);
+              if (event.button === 0 && isOwnDomEvent(event))
+                setIsPressed(true);
             }}
             onPointerUp={() => setIsPressed(false)}
             onPointerLeave={() => setIsPressed(false)}
