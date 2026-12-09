@@ -197,68 +197,70 @@ function RouteComponent() {
             : undefined
         }
       />
-      <div className="flex h-full min-h-0 flex-col bg-background">
-        <CalendarToolbar
-          visibleMonth={visibleMonth}
-          onPreviousMonth={handlePreviousMonth}
-          onNextMonth={handleNextMonth}
-          onToday={handleToday}
-        />
+      <div className="relative flex h-full min-h-0 w-full overflow-hidden bg-background">
+        <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+          <CalendarToolbar
+            visibleMonth={visibleMonth}
+            onPreviousMonth={handlePreviousMonth}
+            onNextMonth={handleNextMonth}
+            onToday={handleToday}
+          />
 
-        {isLoading || relationsLoading ? (
-          <div className="border-b border-border/80 px-4 py-3 text-center">
-            <p className="text-sm text-muted-foreground">
-              {t("common:empty.loading")}
-            </p>
-          </div>
-        ) : isError ? (
-          <div className="border-b border-border/80 px-4 py-3 text-center">
-            <p className="text-sm font-semibold text-destructive">
-              {t("tasks:calendar.loadError")}
-            </p>
-          </div>
-        ) : allScheduledTasks.length === 0 ? (
-          <div className="border-b border-border/80 px-4 py-3 text-center">
-            <p className="text-sm font-semibold text-foreground">
-              {t("tasks:calendar.noTasks")}
-            </p>
-            <p className="mt-0.5 text-sm text-muted-foreground">
-              {t("tasks:calendar.noTasksSubtitle")}
-            </p>
-          </div>
-        ) : scheduledTasks.length === 0 ? (
-          <div className="border-b border-border/80 px-4 py-3 text-center">
-            <p className="text-sm text-muted-foreground">
-              {t("tasks:filterBar.noMatches")}
-            </p>
-          </div>
-        ) : null}
+          {isLoading || relationsLoading ? (
+            <div className="border-b border-border/80 px-4 py-3 text-center">
+              <p className="text-sm text-muted-foreground">
+                {t("common:empty.loading")}
+              </p>
+            </div>
+          ) : isError ? (
+            <div className="border-b border-border/80 px-4 py-3 text-center">
+              <p className="text-sm font-semibold text-destructive">
+                {t("tasks:calendar.loadError")}
+              </p>
+            </div>
+          ) : allScheduledTasks.length === 0 ? (
+            <div className="border-b border-border/80 px-4 py-3 text-center">
+              <p className="text-sm font-semibold text-foreground">
+                {t("tasks:calendar.noTasks")}
+              </p>
+              <p className="mt-0.5 text-sm text-muted-foreground">
+                {t("tasks:calendar.noTasksSubtitle")}
+              </p>
+            </div>
+          ) : scheduledTasks.length === 0 ? (
+            <div className="border-b border-border/80 px-4 py-3 text-center">
+              <p className="text-sm text-muted-foreground">
+                {t("tasks:filterBar.noMatches")}
+              </p>
+            </div>
+          ) : null}
 
-        {!isLoading &&
-          !relationsLoading &&
-          !isError &&
-          (isMobile ? (
-            scheduledTasks.length > 0 && (
-              <MonthAgenda
+          {!isLoading &&
+            !relationsLoading &&
+            !isError &&
+            (isMobile ? (
+              scheduledTasks.length > 0 && (
+                <MonthAgenda
+                  tasks={scheduledTasks}
+                  visibleMonth={visibleMonth}
+                  projectSlug={project?.slug}
+                  onOpenTask={handleOpenTask}
+                />
+              )
+            ) : (
+              <MonthGrid
+                weeks={weeks}
                 tasks={scheduledTasks}
                 visibleMonth={visibleMonth}
+                maxLanes={MAX_LANES_DESKTOP}
+                wrapTaskTitles={wrapTaskTitles}
+                showAllTasks={showAllTasks}
                 projectSlug={project?.slug}
                 onOpenTask={handleOpenTask}
+                onMoveTask={canMoveTask ? handleMoveTask : undefined}
               />
-            )
-          ) : (
-            <MonthGrid
-              weeks={weeks}
-              tasks={scheduledTasks}
-              visibleMonth={visibleMonth}
-              maxLanes={MAX_LANES_DESKTOP}
-              wrapTaskTitles={wrapTaskTitles}
-              showAllTasks={showAllTasks}
-              projectSlug={project?.slug}
-              onOpenTask={handleOpenTask}
-              onMoveTask={canMoveTask ? handleMoveTask : undefined}
-            />
-          ))}
+            ))}
+        </div>
 
         <TaskDetailsSheet
           taskId={taskId}

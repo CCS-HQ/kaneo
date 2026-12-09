@@ -154,7 +154,7 @@ function TaskRow({
   };
 
   const handleClick = (e: React.MouseEvent) => {
-    if (!project || !task || !isOwnDomEvent(e)) return;
+    if (e.button !== 0 || !project || !task || !isOwnDomEvent(e)) return;
     if (e.defaultPrevented) return;
 
     if (e.shiftKey) {

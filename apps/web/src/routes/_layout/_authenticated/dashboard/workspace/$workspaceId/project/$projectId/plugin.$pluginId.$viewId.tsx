@@ -106,42 +106,46 @@ function RouteComponent() {
         />
       }
     >
-      {lookup.status === "ready" ? (
-        <>
-          <PageTitle
-            title={
-              projectInfo
-                ? t("common:plugins.layoutPageTitle", {
-                    name: projectInfo.name,
-                    view: label(pluginId, lookup.contribution.item.title),
-                  })
-                : undefined
-            }
-          />
-          <div className="h-full min-h-0 overflow-auto">
-            <PluginBoundary
-              scope={lookup.contribution.scope}
-              resetKey={`${workspaceId}:${projectId}:${viewId}`}
-            >
-              <PluginProjectViewContext.Provider value={state}>
-                <lookup.contribution.item.component
-                  workspaceId={workspaceId}
-                  projectId={projectId}
-                />
-              </PluginProjectViewContext.Provider>
-            </PluginBoundary>
-          </div>
-        </>
-      ) : (
-        <PluginPageStatus status={lookup.status} />
-      )}
+      <div className="relative flex h-full min-h-0 w-full overflow-hidden">
+        <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+          {lookup.status === "ready" ? (
+            <>
+              <PageTitle
+                title={
+                  projectInfo
+                    ? t("common:plugins.layoutPageTitle", {
+                        name: projectInfo.name,
+                        view: label(pluginId, lookup.contribution.item.title),
+                      })
+                    : undefined
+                }
+              />
+              <div className="h-full min-h-0 flex-1 overflow-auto">
+                <PluginBoundary
+                  scope={lookup.contribution.scope}
+                  resetKey={`${workspaceId}:${projectId}:${viewId}`}
+                >
+                  <PluginProjectViewContext.Provider value={state}>
+                    <lookup.contribution.item.component
+                      workspaceId={workspaceId}
+                      projectId={projectId}
+                    />
+                  </PluginProjectViewContext.Provider>
+                </PluginBoundary>
+              </div>
+            </>
+          ) : (
+            <PluginPageStatus status={lookup.status} />
+          )}
+        </div>
 
-      <TaskDetailsSheet
-        taskId={taskId}
-        projectId={projectId}
-        workspaceId={workspaceId}
-        onClose={handleCloseTaskSheet}
-      />
+        <TaskDetailsSheet
+          taskId={taskId}
+          projectId={projectId}
+          workspaceId={workspaceId}
+          onClose={handleCloseTaskSheet}
+        />
+      </div>
     </ProjectLayout>
   );
 }

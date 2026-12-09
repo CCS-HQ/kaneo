@@ -2,11 +2,11 @@ import {
   closestCenter,
   DndContext,
   type DragEndEvent,
-  MouseSensor,
   TouchSensor,
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
+import { PrimaryMouseSensor } from "@/lib/primary-mouse-sensor";
 import {
   restrictToParentElement,
   restrictToVerticalAxis,
@@ -168,7 +168,7 @@ function RouteComponent() {
   // Below these thresholds the row is still a link and the page still scrolls;
   // above them the gesture becomes a drag.
   const sensors = useSensors(
-    useSensor(MouseSensor, {
+    useSensor(PrimaryMouseSensor, {
       activationConstraint: { distance: 8 },
     }),
     useSensor(TouchSensor, {

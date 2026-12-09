@@ -98,7 +98,7 @@ const BacklogTaskRow = memo(function BacklogTaskRow({
   };
 
   const handleClick = (e: React.MouseEvent) => {
-    if (!projectId || !task || !isOwnDomEvent(e)) return;
+    if (e.button !== 0 || !projectId || !task || !isOwnDomEvent(e)) return;
     if (e.defaultPrevented) return;
 
     if (e.shiftKey) {

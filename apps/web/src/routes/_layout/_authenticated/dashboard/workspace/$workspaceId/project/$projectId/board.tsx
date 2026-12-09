@@ -188,75 +188,80 @@ function RouteComponent() {
             : undefined
         }
       />
-      <div className="relative flex flex-col h-full min-h-0 overflow-hidden">
-        {descriptionSearch.isLoading && (
-          <p role="status" className="px-4 py-2 text-sm text-muted-foreground">
-            {t("tasks:descriptionSearchLoading")}
-          </p>
-        )}
-        {descriptionSearch.isError && (
-          <p role="alert" className="px-4 py-2 text-sm text-destructive">
-            {t("tasks:descriptionSearchError")}{" "}
-            <button
-              type="button"
-              className="underline"
-              onClick={() => void descriptionSearch.retry()}
+      <div className="relative flex h-full min-h-0 w-full overflow-hidden">
+        <div className="relative flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+          {descriptionSearch.isLoading && (
+            <p
+              role="status"
+              className="px-4 py-2 text-sm text-muted-foreground"
             >
-              {t("tasks:descriptionRetry")}
-            </button>
-          </p>
-        )}
+              {t("tasks:descriptionSearchLoading")}
+            </p>
+          )}
+          {descriptionSearch.isError && (
+            <p role="alert" className="px-4 py-2 text-sm text-destructive">
+              {t("tasks:descriptionSearchError")}{" "}
+              <button
+                type="button"
+                className="underline"
+                onClick={() => void descriptionSearch.retry()}
+              >
+                {t("tasks:descriptionRetry")}
+              </button>
+            </p>
+          )}
 
-        {boardError && sortedProject ? (
-          <BoardRefreshError
-            isRetrying={boardFetching}
-            onRetry={() => void retryBoard()}
-          />
-        ) : null}
-        <div
-          className={cn("flex h-full flex-1 overflow-hidden", {
-            "bg-background": !background,
-          })}
-        >
-          {sortedProject ? (
-            viewMode === "board" ? (
-              <KanbanBoard
-                key={projectId}
-                project={sortedProject}
-                completeProject={project}
-                disableCollectionActions={boardFetching || boardError}
-                disableDragDrop={
-                  (boardFetching && !boardLoaded) ||
-                  boardError ||
-                  (sort.field !== "position" &&
-                    sort.field !== "number" &&
-                    sort.field !== "priority")
-                }
-                sortedByNumber={sort.field === "number"}
-                sortedByPriority={sort.field === "priority"}
-              />
-            ) : (
-              <ListView
-                key={projectId}
-                project={sortedProject}
-                subtaskSource={filters.subtaskSource}
-                completeProject={project}
-                disableCollectionActions={boardFetching || boardError}
-                disableDragDrop={
-                  (boardFetching && !boardLoaded) ||
-                  boardError ||
-                  sort.field !== "position"
-                }
-              />
-            )
-          ) : boardError ? (
-            <BoardLoadError
+          {boardError && sortedProject ? (
+            <BoardRefreshError
               isRetrying={boardFetching}
               onRetry={() => void retryBoard()}
             />
-          ) : (
-            <BoardSkeleton />
-          )}
+          ) : null}
+          <div
+            className={cn("flex h-full flex-1 overflow-hidden", {
+              "bg-background": !background,
+            })}
+          >
+            {sortedProject ? (
+              viewMode === "board" ? (
+                <KanbanBoard
+                  key={projectId}
+                  project={sortedProject}
+                  completeProject={project}
+                  disableCollectionActions={boardFetching || boardError}
+                  disableDragDrop={
+                    (boardFetching && !boardLoaded) ||
+                    boardError ||
+                    (sort.field !== "position" &&
+                      sort.field !== "number" &&
+                      sort.field !== "priority")
+                  }
+                  sortedByNumber={sort.field === "number"}
+                  sortedByPriority={sort.field === "priority"}
+                />
+              ) : (
+                <ListView
+                  key={projectId}
+                  project={sortedProject}
+                  subtaskSource={filters.subtaskSource}
+                  completeProject={project}
+                  disableCollectionActions={boardFetching || boardError}
+                  disableDragDrop={
+                    (boardFetching && !boardLoaded) ||
+                    boardError ||
+                    sort.field !== "position"
+                  }
+                />
+              )
+            ) : boardError ? (
+              <BoardLoadError
+                isRetrying={boardFetching}
+                onRetry={() => void retryBoard()}
+              />
+            ) : (
+              <BoardSkeleton />
+            )}
+          </div>
         </div>
 
         <CreateTaskModal

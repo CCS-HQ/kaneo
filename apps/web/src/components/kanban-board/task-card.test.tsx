@@ -5,6 +5,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, expect, it, vi } from "vite-plus/test";
 import type { CardField } from "@/components/custom-fields/card-fields";
+import { PrimaryMouseSensor } from "@/lib/primary-mouse-sensor";
 import type Task from "@/types/task";
 import TaskCard from "./task-card";
 
@@ -89,6 +90,9 @@ const onDragStart = vi.fn();
 function Board({ children }: { children: ReactNode }) {
   // Same activation constraint as the board.
   const sensors = useSensors(
+    useSensor(PrimaryMouseSensor, {
+      activationConstraint: { distance: 8 },
+    }),
     useSensor(TouchSensor, {
       activationConstraint: { delay: 250, tolerance: 10 },
     }),
@@ -198,4 +202,34 @@ it("keeps details in the rendered open column despite a final column sharing its
   view.rerender(<TaskCard task={task} isFinalColumn />);
   expect(screen.queryByText("Regression label")).not.toBeInTheDocument();
   expect(screen.getByText("Open work")).toBeVisible();
+});
+
+it("does not start a drag or press the card when holding the middle mouse button", () => {
+  render(<TaskCard task={task} isFinalColumn={false} />, { wrapper });
+  const title = screen.getByText("Open work");
+  const card = title.closest("div.group")!;
+
+  fireEvent.pointerDown(card, { button: 1 });
+  expect(card).not.toHaveClass("scale-[0.98]");
+
+  fireEvent.mouseDown(title, { button: 1, clientX: 0, clientY: 0 });
+  fireEvent.mouseMove(document, { clientX: 20, clientY: 0 });
+  fireEvent.mouseUp(document);
+  expect(onDragStart).not.toHaveBeenCalled();
+});
+
+it("presses and drags the card when holding the left mouse button", async () => {
+  render(<TaskCard task={task} isFinalColumn={false} />, { wrapper });
+  const title = screen.getByText("Open work");
+  const card = title.closest("div.group")!;
+
+  fireEvent.pointerDown(card, { button: 0 });
+  expect(card).toHaveClass("scale-[0.98]");
+  fireEvent.pointerUp(card);
+
+  fireEvent.mouseDown(title, { button: 0, clientX: 0, clientY: 0 });
+  fireEvent.mouseMove(document, { clientX: 20, clientY: 0 });
+  fireEvent.mouseUp(document);
+  expect(onDragStart).toHaveBeenCalledOnce();
+  await wait(60);
 });
