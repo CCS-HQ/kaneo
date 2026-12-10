@@ -25,10 +25,11 @@ import {
 import CreateTaskModal from "@/components/shared/modals/create-task-modal";
 import TaskDetailsSheet from "@/components/task/task-details-sheet";
 import { Skeleton } from "@/components/ui/skeleton";
+import useGetCachedCustomFieldValues from "@/hooks/queries/custom-field/use-get-all-custom-field-values-by-project";
 import { useGetTasks } from "@/hooks/queries/task/use-get-tasks";
 import { useBoardSort } from "@/hooks/use-board-sort";
 import { cn } from "@/lib/cn";
-import { sortTasks } from "@/lib/sort-tasks";
+import { hasCustomFieldSortRule, sortTasks } from "@/lib/sort-tasks";
 import { countColumnTasks } from "@/lib/task-filters/count-tasks";
 import { useBackgroundStore } from "@/store/background";
 import { useUserPreferencesStore } from "@/store/user-preferences";
@@ -106,6 +107,11 @@ function RouteComponent() {
   const viewMode = layout ?? defaultView;
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
   const { sort, setSort } = useBoardSort(projectId);
+  const needsCustomFieldSort =
+    sort.field === "priority" && hasCustomFieldSortRule(project?.sortRules);
+  const { getValuesForTask } = useGetCachedCustomFieldValues(
+    needsCustomFieldSort ? projectId : undefined,
+  );
   const { background } = useBackgroundStore();
   const view = useProjectTaskView({
     project,
@@ -130,10 +136,13 @@ function RouteComponent() {
       ...filteredProject,
       columns: filteredProject.columns.map((column) => ({
         ...column,
-        tasks: sortTasks(column.tasks, sort),
+        tasks: sortTasks(column.tasks, sort, {
+          getCustomFieldValues: getValuesForTask,
+          projectSortRules: project?.sortRules,
+        }),
       })),
     };
-  }, [filters.filteredProject, sort]);
+  }, [filters.filteredProject, sort, getValuesForTask, project?.sortRules]);
 
   return (
     <ProjectLayout

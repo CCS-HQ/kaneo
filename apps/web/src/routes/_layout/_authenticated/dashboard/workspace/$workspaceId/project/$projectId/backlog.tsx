@@ -22,9 +22,10 @@ import { ConfirmDialog } from "@/components/settings/confirm-dialog";
 import CreateTaskModal from "@/components/shared/modals/create-task-modal";
 import TaskDetailsSheet from "@/components/task/task-details-sheet";
 import { useBulkOperations } from "@/hooks/mutations/task/use-bulk-operations";
+import useGetCachedCustomFieldValues from "@/hooks/queries/custom-field/use-get-all-custom-field-values-by-project";
 import { useGetTasks } from "@/hooks/queries/task/use-get-tasks";
 import { useBoardSort } from "@/hooks/use-board-sort";
-import { sortTasks } from "@/lib/sort-tasks";
+import { hasCustomFieldSortRule, sortTasks } from "@/lib/sort-tasks";
 import { countBacklogTasks } from "@/lib/task-filters/count-tasks";
 import { toast } from "@/lib/toast";
 import type { TaskLayout } from "@/store/user-preferences";
@@ -64,6 +65,11 @@ function RouteComponent() {
   const { bulkChangeStatus, isChangingStatus } = useBulkOperations();
   const canMoveAll = backlogLoaded && !backlogFetching && !isChangingStatus;
   const { sort, setSort } = useBoardSort(projectId, "backlog");
+  const needsCustomFieldSort =
+    sort.field === "priority" && hasCustomFieldSortRule(project?.sortRules);
+  const { getValuesForTask } = useGetCachedCustomFieldValues(
+    needsCustomFieldSort ? projectId : undefined,
+  );
   const view = useProjectTaskView({
     project,
     projectId,
@@ -83,12 +89,24 @@ function RouteComponent() {
   const sortedProject = useMemo(() => {
     const filteredProject = filters.filteredProject;
     if (!filteredProject || sort.field === "position") return filteredProject;
+    const sortOptions = {
+      getCustomFieldValues: getValuesForTask,
+      projectSortRules: project?.sortRules,
+    };
     return {
       ...filteredProject,
-      plannedTasks: sortTasks(filteredProject.plannedTasks || [], sort),
-      archivedTasks: sortTasks(filteredProject.archivedTasks || [], sort),
+      plannedTasks: sortTasks(
+        filteredProject.plannedTasks || [],
+        sort,
+        sortOptions,
+      ),
+      archivedTasks: sortTasks(
+        filteredProject.archivedTasks || [],
+        sort,
+        sortOptions,
+      ),
     };
-  }, [filters.filteredProject, sort]);
+  }, [filters.filteredProject, sort, getValuesForTask, project?.sortRules]);
 
   const handleMoveAllPlannedToTodo = () => {
     if (!canMoveAll || !project) return;

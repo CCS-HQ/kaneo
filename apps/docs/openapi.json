@@ -538,6 +538,12 @@
           "includeSubtasks": {
             "type": "boolean"
           },
+          "sortRules": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "workspaceId": {
             "type": "string"
           },
@@ -854,6 +860,12 @@
         "properties": {
           "includeSubtasks": {
             "type": "boolean"
+          },
+          "sortRules": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "id": {
             "type": "string"
@@ -11294,6 +11306,12 @@
                   },
                   "includeSubtasks": {
                     "type": "boolean"
+                  },
+                  "sortRules": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   }
                 },
                 "required": [

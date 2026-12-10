@@ -25,6 +25,7 @@ export const updateProjectBody = z.object({
   description: z.string(),
   isPublic: z.boolean(),
   includeSubtasks: z.boolean().optional(),
+  sortRules: z.string().nullable().optional(),
 });
 
 export const reorderProjectsBody = z.object({

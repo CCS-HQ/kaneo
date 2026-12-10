@@ -165,6 +165,7 @@ export function registerTools(
         slug: optionalNonEmptyString,
         description: z.string().optional(),
         isPublic: z.boolean().optional(),
+        sortRules: z.string().nullable().optional(),
       }),
     },
     async (args) => {
@@ -205,7 +206,16 @@ export function registerTools(
               ? existing.isPublic
               : false;
 
-        const body = { name, icon, slug, description, isPublic };
+        const body: Record<string, unknown> = {
+          name,
+          icon,
+          slug,
+          description,
+          isPublic,
+          ...(patch.sortRules !== undefined
+            ? { sortRules: patch.sortRules }
+            : {}),
+        };
 
         return client.json(`/api/project/${encodeURIComponent(id)}`, {
           method: "PUT",

@@ -51,6 +51,18 @@ vi.mock("@/store/background", () => ({
 vi.mock("@/hooks/use-board-sort", () => ({
   useBoardSort: () => ({ sort: { field: "position" }, setSort: vi.fn() }),
 }));
+vi.mock(
+  "@/hooks/queries/custom-field/use-get-all-custom-field-values-by-project",
+  () => ({
+    default: () => ({
+      getValuesForTask: () => [],
+      hasData: true,
+      isLoading: false,
+      isError: false,
+      retry: vi.fn(),
+    }),
+  }),
+);
 vi.mock("@/components/project/toolbar/use-project-task-view", () => ({
   useProjectTaskView: () => ({
     search: "",
